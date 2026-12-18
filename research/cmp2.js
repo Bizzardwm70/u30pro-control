@@ -1,0 +1,14 @@
+const vm=require('vm'),fs=require('fs'),crypto=require('crypto');
+const ctx={console};ctx.window=ctx;ctx.globalThis=ctx;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('script_lib_crypto.js','utf8'),ctx);
+const C=ctx.CryptoJS;
+const t='1797562529181',path='/api/goform/goform_get_cmd_process';
+const m='minikano'+'GET'+path+t;
+const h=C.HmacMD5(m,'minikano_kOyXz0Ciz4V7wR0IeKmJFYFQ20jd');
+const hex=h.toString();
+console.log('HmacMD5 node:',crypto.createHmac('md5','minikano_kOyXz0Ciz4V7wR0IeKmJFYFQ20jd').update(m).digest('hex'));
+console.log('HmacMD5 CJS :',hex);
+const wa=C.enc.Hex.parse(hex);
+console.log('sigBytes',wa.sigBytes,'words len',wa.words.length);
+const half=Math.floor(wa.sigBytes/2);
+console.log('half',half,'words.slice(0,2)',wa.words.slice(0,2).map(x=>(x>>>0).toString(16)));

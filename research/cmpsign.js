@@ -1,0 +1,14 @@
+const fs=require('fs'),vm=require('vm'),crypto=require('crypto');
+const store={};
+const ctx={console,setTimeout,clearTimeout,Date,Math,JSON,URL:class extends URL{constructor(a,b){super(a,b||'http://192.168.0.1:2333')}},URLSearchParams,Headers,fetch:async(u,o)=>fetch(u,o),localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]},document:{getElementById:()=>null,querySelector:()=>null,createElement:()=>({}),location:{origin:'http://192.168.0.1:2333'}},navigator:{userAgent:'node'},alert:()=>{},AbortController};
+ctx.window=ctx;ctx.globalThis=ctx;ctx.self=ctx;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('script_lib_crypto.js','utf8'),ctx);
+vm.runInContext(fs.readFileSync('requests.export.js','utf8'),ctx);
+const path='/api/goform/goform_get_cmd_process';
+const t=String(Date.now());
+const mine=(()=>{const m='minikano'+'GET'+path+t;const h=crypto.createHmac('md5','minikano_kOyXz0Ciz4V7wR0IeKmJFYFQ20jd').update(m).digest();const half=h.length/2;const a=crypto.createHash('sha256').update(h.slice(0,half)).digest();const b=crypto.createHash('sha256').update(h.slice(half)).digest();return crypto.createHash('sha256').update(Buffer.concat([a,b])).digest('hex');})();
+const theirs=ctx.__api.signFn('minikano_kOyXz0Ciz4V7wR0IeKmJFYFQ20jd','minikano'+'GET'+path+t);
+console.log('t=',t);
+console.log('mine  =',mine);
+console.log('theirs=',theirs);
+console.log('equal?',mine===theirs);

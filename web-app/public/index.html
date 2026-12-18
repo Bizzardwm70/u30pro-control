@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U30Pro 控制中心</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">📶</div>
+      <div>
+        <div class="brand-title">U30Pro</div>
+        <div class="brand-sub">高级控制中心</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" data-tab="dashboard"><span class="ico">📊</span>状态总览</button>
+      <button class="nav-item" data-tab="control"><span class="ico">🎛️</span>设备控制</button>
+      <button class="nav-item" data-tab="network"><span class="ico">🌐</span>网络设置</button>
+      <button class="nav-item" data-tab="sms"><span class="ico">✉️</span>短信中心</button>
+      <button class="nav-item" data-tab="advanced"><span class="ico">⚙️</span>高级工具</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="conn-dot" id="connDot"></div>
+      <span id="connText">未连接</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">状态总览</h1>
+        <p class="subtitle" id="pageSub">实时掌握设备运行状态</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="update-time" id="updateTime">--</span>
+        <button class="btn btn-ghost" id="refreshBtn">🔄 刷新</button>
+      </div>
+    </header>
+
+    <!-- 状态总览 -->
+    <section class="tab-panel active" id="tab-dashboard">
+      <div class="hero-card">
+        <div class="hero-left">
+          <div class="device-model" id="devModel">MU5358 / U30Pro</div>
+          <div class="device-fw" id="devFw">固件 --</div>
+          <div class="signal-row">
+            <span class="net-badge" id="netType">5G</span>
+            <span class="signal-bars" id="signalBars">▂▄▆█</span>
+            <span class="signal-text" id="signalText">信号 --</span>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="battery-ring">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" class="ring-bg"></circle>
+              <circle cx="50" cy="50" r="42" class="ring-fg" id="batteryRing"></circle>
+            </svg>
+            <div class="ring-label"><span id="batteryVal">--</span><small>%</small></div>
+          </div>
+          <div class="battery-sub">电量</div>
+        </div>
+      </div>
+
+      <div class="stat-grid" id="statGrid">
+        <div class="stat-card"><div class="stat-label">今日流量</div><div class="stat-value" id="sDaily">--</div><div class="stat-foot">今日已用</div></div>
+        <div class="stat-card"><div class="stat-label">本月流量</div><div class="stat-value" id="sMonthly">--</div><div class="stat-foot">本月累计</div></div>
+        <div class="stat-card"><div class="stat-label">CPU 占用</div><div class="stat-value" id="sCpu">--</div><div class="stat-foot"><div class="bar"><i id="cpuBar"></i></div></div></div>
+        <div class="stat-card"><div class="stat-label">内存占用</div><div class="stat-value" id="sMem">--</div><div class="stat-foot"><div class="bar"><i id="memBar"></i></div></div></div>
+      </div>
+
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><h3>网络信息</h3><span class="pill" id="netStatus">--</span></div>
+          <div class="kv-list" id="networkInfo"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>设备信息</h3></div>
+          <div class="kv-list" id="deviceInfo"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>系统监控</h3><button class="link-btn" id="detailToggle">展开详情 ▾</button></div>
+        <div class="monitor-grid">
+          <div class="monitor-item"><span>CPU 温度</span><b id="mTemp">--</b></div>
+          <div class="monitor-item"><span>运行时间</span><b id="mUptime">--</b></div>
+          <div class="monitor-item"><span>电池电压</span><b id="mVolt">--</b></div>
+          <div class="monitor-item"><span>连接数</span><b id="mConn">--</b></div>
+        </div>
+        <div class="detail-box" id="detailBox" style="display:none"></div>
+      </div>
+    </section>
+
+    <!-- 设备控制 -->
+    <section class="tab-panel" id="tab-control">
+      <div class="control-grid">
+        <div class="control-card danger">
+          <div class="cc-head"><span class="cc-icon">🔄</span><div><h3>重启设备</h3><p>立即重启 U30Pro</p></div></div>
+          <button class="btn btn-danger" data-cmd="REBOOT_DEVICE">重启</button>
+        </div>
+        <div class="control-card danger">
+          <div class="cc-head"><span class="cc-icon">⏻</span><div><h3>关机</h3><p>关闭设备电源</p></div></div>
+          <button class="btn btn-danger" data-cmd="SHUTDOWN_DEVICE">关机</button>
+        </div>
+        <div class="control-card">
+          <div class="cc-head"><span class="cc-icon">🌐</span><div><h3>网络连接</h3><p>连接或断开蜂窝网络</p></div></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" data-cmd="CONNECT_NETWORK">连接</button>
+            <button class="btn" data-cmd="DISCONNECT_NETWORK">断开</button>
+          </div>
+        </div>
+        <div class="control-card">
+          <div class="cc-head"><span class="cc-icon">📡</span><div><h3>解锁所有小区</h3><p>清除小区锁定</p></div></div>
+          <button class="btn" data-cmd="UNLOCK_ALL_CELL">解锁</button>
+        </div>
+        <div class="control-card">
+          <div class="cc-head"><span class="cc-icon">📶</span><div><h3>网络偏好</h3><p>选择驻网模式</p></div></div>
+          <div class="sel-row">
+            <select id="bearerPref">
+              <option value="WL_AND_5G">5G + WiFi</option>
+              <option value="LTE_AND_5G">LTE + 5G</option>
+              <option value="Only_5G">仅 5G</option>
+              <option value="Only_LTE">仅 LTE</option>
+            </select>
+            <button class="btn btn-primary" id="setBearerBtn">应用</button>
+          </div>
+        </div>
+        <div class="control-card">
+          <div class="cc-head"><span class="cc-icon">🗂️</span><div><h3>SIM 卡槽</h3><p>切换使用的 SIM 卡</p></div></div>
+          <div class="sel-row">
+            <select id="simSlot">
+              <option value="0">SIM 1</option>
+              <option value="1">SIM 2</option>
+            </select>
+            <button class="btn btn-primary" id="setSimBtn">切换</button>
+          </div>
+        </div>
+        <div class="control-card">
+          <div class="cc-head"><span class="cc-icon">⚡</span><div><h3>性能模式</h3><p>开启或关闭高性能</p></div></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" data-cmd="PERFORMANCE_MODE" data-extra='{"mode":"1"}'>开启</button>
+            <button class="btn" data-cmd="PERFORMANCE_MODE" data-extra='{"mode":"0"}'>关闭</button>
+          </div>
+        </div>
+        <div class="control-card">
+          <div class="cc-head"><span class="cc-icon">⏰</span><div><h3>定时重启</h3><p>设置自动重启计划</p></div></div>
+          <div class="sel-row">
+            <input type="time" id="rebootTime" value="03:00">
+            <button class="btn btn-primary" id="setRebootBtn">设置</button>
+          </div>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn btn-sm" data-cmd="RESTART_SCHEDULE_SETTING" data-extra='{"restart_schedule_switch":"0","restart_time":"00:00"}'>关闭定时</button>
+          </div>
+        </div>
+        <div class="control-card">
+          <div class="cc-head"><span class="cc-icon">💤</span><div><h3>WiFi 休眠</h3><p>设置空闲休眠时间(秒)</p></div></div>
+          <div class="sel-row">
+            <input type="number" id="sleepTime" value="300" min="0">
+            <button class="btn btn-primary" id="setSleepBtn">应用</button>
+          </div>
+        </div>
+        <div class="control-card">
+          <div class="cc-head"><span class="cc-icon">🔌</span><div><h3>USB 网络协议</h3><p>切换 USB 联网模式</p></div></div>
+          <div class="sel-row">
+            <select id="usbProto">
+              <option value="rndis">RNDIS</option>
+              <option value="ecm">ECM</option>
+              <option value="mbim">MBIM</option>
+              <option value="ncm">NCM</option>
+            </select>
+            <button class="btn btn-primary" id="setUsbBtn">应用</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 网络设置 -->
+    <section class="tab-panel" id="tab-network">
+      <div class="panel">
+        <div class="panel-head"><h3>LTE 频段锁定</h3><span class="hint">留空表示不锁定</span></div>
+        <p class="hint-text">输入频段编号，用英文逗号分隔，例如: 1,3,5,7,8</p>
+        <div class="sel-row">
+          <input type="text" id="lteBands" placeholder="例如: 1,3,5,7,8">
+          <button class="btn btn-primary" id="lockLteBtn">锁定</button>
+          <button class="btn" data-cmd="LTE_BAND_LOCK" data-extra='{"lte_band_lock":""}'>清除</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>5G NR 频段锁定</h3><span class="hint">留空表示不锁定</span></div>
+        <p class="hint-text">输入 NR 频段编号，用英文逗号分隔，例如: 78,79,1</p>
+        <div class="sel-row">
+          <input type="text" id="nrBands" placeholder="例如: 78,79,1">
+          <button class="btn btn-primary" id="lockNrBtn">锁定</button>
+          <button class="btn" data-cmd="NR_BAND_LOCK" data-extra='{"nr_band_lock":""}'>清除</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>APN 设置</h3></div>
+        <div class="sel-row">
+          <label class="switch-label"><input type="checkbox" id="apnAuto" checked> 自动获取 APN</label>
+          <button class="btn btn-primary" id="setApnBtn">应用</button>
+        </div>
+        <div id="apnManual" style="display:none;margin-top:12px">
+          <div class="sel-row"><input type="text" id="apnName" placeholder="APN 名称"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>当前网络参数</h3><button class="link-btn" id="refreshNetwork">刷新</button></div>
+        <div class="kv-list" id="netParams"></div>
+      </div>
+    </section>
+
+    <!-- 短信中心 -->
+    <section class="tab-panel" id="tab-sms">
+      <div class="panel">
+        <div class="panel-head"><h3>发送短信</h3></div>
+        <div class="form-row">
+          <label>接收号码</label>
+          <input type="text" id="smsNumber" placeholder="请输入手机号">
+        </div>
+        <div class="form-row">
+          <label>短信内容</label>
+          <textarea id="smsContent" rows="4" placeholder="请输入短信内容"></textarea>
+        </div>
+        <button class="btn btn-primary" id="sendSmsBtn">📤 发送短信</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>短信列表</h3><button class="link-btn" id="refreshSms">刷新</button></div>
+        <div class="sms-list" id="smsList"><div class="empty">暂无短信</div></div>
+      </div>
+    </section>
+
+    <!-- 高级工具 -->
+    <section class="tab-panel" id="tab-advanced">
+      <div class="panel">
+        <div class="panel-head"><h3>Shell 终端</h3><div class="seg" id="shellMode"><button class="active" data-root="0">普通用户</button><button data-root="1">Root</button></div></div>
+        <div class="terminal" id="terminalOut">$ 等待输入命令...\n</div>
+        <div class="sel-row">
+          <input type="text" id="shellCmd" placeholder="输入命令，例如: cat /proc/cpuinfo" onkeydown="if(event.key==='Enter')document.getElementById('shellRun').click()">
+          <button class="btn btn-primary" id="shellRun">执行</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>自定义请求头</h3></div>
+        <p class="hint-text">用于 SMS API 等接口的 authorization 头</p>
+        <textarea id="customHeader" rows="3" placeholder="自定义 header 文本"></textarea>
+        <div class="btn-row" style="margin-top:10px">
+          <button class="btn btn-primary" id="saveHeaderBtn">保存</button>
+          <button class="btn" id="loadHeaderBtn">读取</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>原始命令</h3><span class="hint">直接发送 goformId</span></div>
+        <div class="sel-row">
+          <input type="text" id="rawCmd" placeholder="goformId，例如: REBOOT_DEVICE">
+          <input type="text" id="rawParams" placeholder='参数 JSON，例如: {"mode":"1"}'>
+          <button class="btn btn-primary" id="rawSendBtn">发送</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/app.js"></script>
+</body>
+</html>
